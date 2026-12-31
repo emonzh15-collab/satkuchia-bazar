@@ -50,27 +50,27 @@ const num=v=>Number(String(v).replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭�
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text||"";if(cls)e.className=cls;return e}
 function input(ph,val,type){const i=el("input");i.placeholder=ph;i.type=type||"text";i.value=val||"";return i}
 function btn(text,fn,cls){const b=el("button",text,cls);b.onclick=fn;return b}
+const UNIT={};
 const CAT=[
-["মুদি পণ্য","চাল ১ কেজি,মিনিকেট চাল ১ কেজি,নাজিরশাইল চাল ১ কেজি,পোলাও চাল ১ কেজি,আটা ১ কেজি,ময়দা ১ কেজি,সুজি ৫০০ গ্রাম,মসুর ডাল ১ কেজি,মুগ ডাল ১ কেজি,বুটের ডাল ১ কেজি,ছোলা ১ কেজি,খেসারি ডাল ১ কেজি,চিনি ১ কেজি,গুড় ১ কেজি,লবণ ১ কেজি,চিড়া ১ কেজি,মুড়ি ৫০০ গ্রাম,সেমাই,খেজুর"],
-["তেল ও ঘি","রূপচাঁদা তেল ১ লিটার,সয়াবিন তেল খোলা ১ লিটার,সরিষার তেল ৫০০ মিলি,পাম অয়েল ১ লিটার,ঘি ২০০ গ্রাম,ডালডা"],
-["মসলা","হলুদ গুঁড়া,মরিচ গুঁড়া,ধনিয়া গুঁড়া,জিরা,গরম মসলা,এলাচ,দারুচিনি,লবঙ্গ,তেজপাতা,পাঁচফোড়ন,কালোজিরা,মাংসের মসলা,মাছের মসলা"],
-["দৈনিক নিত্যপণ্য","পেঁয়াজ ১ কেজি,রসুন ১ কেজি,আদা ১ কেজি,আলু ১ কেজি,কাঁচা মরিচ,শুকনা মরিচ,ডিম ১ হালি,দুধ ১ লিটার,গুঁড়া দুধ,পাউরুটি,চা পাতা,কফি,দিয়াশলাই,মোমবাতি,মশার কয়েল,ব্যাটারি,বাল্ব"],
-["সাবান ও পরিষ্কারক","গোসলের সাবান,কাপড় কাচার সাবান,ডিটারজেন্ট পাউডার,বাসন মাজার বার,ডিশওয়াশ লিকুইড,টয়লেট ক্লিনার,ফ্লোর ক্লিনার,ব্লিচিং পাউডার,হ্যান্ডওয়াশ"],
-["কসমেটিক ও প্রসাধনী","শ্যাম্পু,নারিকেল তেল,টুথপেস্ট,টুথব্রাশ,ফেস ওয়াশ,স্নো/ক্রিম,বডি লোশন,পেট্রোলিয়াম জেলি,পাউডার,মেহেদি,চিরুনি,রেজার,শেভিং ক্রিম,স্যানিটারি ন্যাপকিন"],
-["বিস্কুট, চিপস ও নাস্তা","বিস্কুট,টোস্ট,কেক,চিপস,চানাচুর,নুডলস,পাস্তা,স্যুপ"],
-["চকলেট ও মিষ্টি","চকলেট,ক্যান্ডি,ললিপপ,চুইংগাম,ওয়েফার,জেলি"],
-["কোল্ড ড্রিংকস ও পানীয়","কোলা ২৫০ মিলি,কোলা ১ লিটার,লেমন ড্রিংক,ম্যাংগো জুস,এনার্জি ড্রিংক,খাবার পানি,ট্যাং/পাউডার ড্রিংক,আইসক্রিম"],
-["সস ও আচার","টমেটো সস,চিলি সস,সয়া সস,ভিনেগার,আচার,মধু"],
-["শিশু পণ্য","শিশু খাদ্য,ডায়াপার,বেবি সাবান,বেবি লোশন,ফিডার"],
-["খাতা-কলম","খাতা,কলম,পেন্সিল,রাবার,স্কেল,আঠা"],
-["অন্যান্য",""]
-].map(([c,l])=>[c,l?l.split(","):[]]);
-const key=t=>t.normalize("NFC").replace(/\s+/g," ").trim().toLowerCase();
+["মুদি পণ্য",{কেজি:"চাল,মিনিকেট চাল,নাজিরশাইল চাল,আতপ চাল,পোলাওয়ের চাল,আটা,ময়দা,সুজি,মসুর ডাল,মুগ ডাল,বুটের ডাল,ছোলা,খেসারি ডাল,মাষকলাই ডাল,অ্যাঙ্কর ডাল,মটর,চিনি,গুড়,লবণ,চিড়া,মুড়ি,খেজুর,বেসন",প্যাকেট:"সেমাই,লাচ্ছা সেমাই,সাগু,চালের গুঁড়া"}],
+["তেল ও ঘি",{লিটার:"রূপচাঁদা তেল,সয়াবিন তেল,সরিষার তেল,পাম অয়েল,রাইস ব্রান তেল",কেজি:"ঘি,ডালডা"}],
+["মসলা",{কেজি:"হলুদ গুঁড়া,মরিচ গুঁড়া,ধনিয়া গুঁড়া,জিরা,এলাচ,দারুচিনি,লবঙ্গ,গোলমরিচ,তেজপাতা,পাঁচফোড়ন,কালোজিরা,মেথি,সরিষা",প্যাকেট:"গরম মসলা,মাংসের মসলা,মাছের মসলা,বিরিয়ানি মসলা,খাবার সোডা"}],
+["দৈনিক নিত্যপণ্য",{কেজি:"পেঁয়াজ,রসুন,আদা,আলু,কাঁচা মরিচ,শুকনা মরিচ,শুঁটকি",প্যাকেট:"চা পাতা,কফি,গুঁড়া দুধ,মশার কয়েল,দিয়াশলাই",হালি:"ডিম",লিটার:"দুধ,কেরোসিন",টি:"পাউরুটি,মোমবাতি,ব্যাটারি,বাল্ব,গ্যাস লাইটার"}],
+["সাবান ও পরিষ্কারক",{পিস:"গোসলের সাবান,কাপড় কাচার সাবান,বাসন মাজার সাবান,স্টিলের মাজুনি",প্যাকেট:"ডিটারজেন্ট পাউডার,ব্লিচিং পাউডার",বোতল:"ডিশওয়াশ লিকুইড,টয়লেট ক্লিনার,ফ্লোর ক্লিনার,হ্যান্ডওয়াশ"}],
+["কসমেটিক ও প্রসাধনী",{বোতল:"শ্যাম্পু,নারিকেল তেল,বডি লোশন",টি:"টুথপেস্ট,টুথব্রাশ,ফেস ওয়াশ,ক্রিম,পেট্রোলিয়াম জেলি,পাউডার,মেহেদি,চিরুনি,রেজার,শেভিং ক্রিম,লিপ বাম",প্যাকেট:"স্যানিটারি ন্যাপকিন,টিস্যু,কটন বাড"}],
+["বিস্কুট, চিপস ও নাস্তা",{প্যাকেট:"বিস্কুট,টোস্ট,চিপস,চানাচুর,নুডলস,পাস্তা,স্যুপ",পিস:"কেক,বনরুটি"}],
+["চকলেট ও মিষ্টি",{পিস:"চকলেট,ক্যান্ডি,ললিপপ,চুইংগাম,ওয়েফার,জেলি"}],
+["কোল্ড ড্রিংকস ও পানীয়",{বোতল:"কোলা,লেমন ড্রিংক,ম্যাংগো জুস,এনার্জি ড্রিংক,খাবার পানি",প্যাকেট:"ট্যাং,ওরস্যালাইন",পিস:"আইসক্রিম"}],
+["সস ও আচার",{বোতল:"টমেটো সস,চিলি সস,সয়া সস,ভিনেগার,আচার,মধু"}],
+["শিশু পণ্য",{প্যাকেট:"শিশুখাদ্য,ডায়াপার",পিস:"বেবি সাবান",বোতল:"বেবি লোশন",টি:"ফিডার"}],
+["খাতা-কলম",{টি:"খাতা,কলম,পেন্সিল,রাবার,কাটার,স্কেল,আঠা,খাম"}],
+["অন্যান্য",{}]
+].map(([c,g])=>[c,Object.entries(g).flatMap(([u,l])=>l.split(",").map(n=>(UNIT[n]=u,n)))]);
+const key=t=>shortName(t.normalize("NFC").replace(/\s+/g," ").trim()).toLowerCase();
 const catOf=it=>it.c||(CAT.find(([c,l])=>l.some(n=>key(n)===key(it.n)))||["অন্যান্য"])[0];
-const UNITS=["কেজি","লিটার","পিস","প্যাকেট","বোতল","হালি","ডজন"];
+const UNITS=["কেজি","লিটার","পিস","টি","প্যাকেট","বোতল","হালি","ডজন"];
 const shortName=n=>n.replace(/\s*১ (কেজি|লিটার|হালি)$/,"");
-function unitOf(it){if(it.u)return it.u;const m=it.n.match(/১ (কেজি|লিটার|হালি)$/);if(m)return m[1];if(/(গ্রাম|মিলি)$/.test(it.n))return "প্যাকেট";
- if(/মরিচ$|গুড়$|পেঁয়াজ|রসুন|আদা|আলু|চাল$|ডাল$/.test(it.n))return "কেজি";return catOf(it)==="মসলা"?"প্যাকেট":"পিস"}
+function unitOf(it){if(it.u)return it.u;const m=it.n.match(/১ (কেজি|লিটার|হালি)$/);if(m)return m[1];const n=Object.keys(UNIT).find(n=>key(n)===key(it.n));return n?UNIT[n]:"পিস"}
 const amount=(q,u)=>u==="কেজি"&&q<1?bn(q*1000)+" গ্রাম":u==="লিটার"&&q<1?bn(q*1000)+" মিলি":bn(q)+" "+u;
 const DEL=10,TYPES={personal:"পার্সোনাল (Send Money)",agent:"এজেন্ট (Cash Out)",merchant:"মার্চেন্ট (Payment)"};
 function select(opts,val){const e=el("select");for(const [v,t] of opts){const o=el("option",t);o.value=v;e.append(o)}e.value=val||opts[0][0];return e}
@@ -120,8 +120,8 @@ function shop(s){
   (boxes[catOf(it)]||boxes["অন্যান্য"]).append(card);rowList.push([card,it.n]);
   if(it.out){card.append(el("strong","স্টকে নেই"));return}
   const loose=u==="কেজি"||u==="লিটার",d=loose?.25:1,chips=el("div","","chips"),step=el("div","","step"),shown=el("strong");
-  const set=v=>{qty[i]=Math.max(0,v);shown.textContent=qty[i]?"✓ "+amount(qty[i],u):"পরিমাণ বাছুন";card.classList.toggle("on",qty[i]>0);show()};
-  (loose?[.25,.5,1,2,5]:[1,2,3,6,12]).forEach(v=>chips.append(btn(amount(v,u),()=>set(v))));
+  const set=v=>{qty[i]=Math.max(0,Math.round(v*1000)/1000);shown.textContent=qty[i]?"✓ "+amount(qty[i],u):"পরিমাণ বাছুন";card.classList.toggle("on",qty[i]>0);show()};
+  (loose?[.1,.25,.5,1,2,5]:[1,2,3,6,12]).forEach(v=>chips.append(btn(amount(v,u),()=>set(v))));
   step.append(btn("−",()=>set(qty[i]-d)),shown,btn("+",()=>set(qty[i]+d)));
   card.append(chips,step);shown.textContent="পরিমাণ বাছুন"});
  show();
@@ -170,13 +170,16 @@ async function edit(){
  const groups={};
  const has=t=>rows.some(r=>key(r.n.value)===key(t));
  const mark=()=>Object.values(groups).forEach(g=>{g.chips.forEach(([b,t])=>{const on=has(t);b.disabled=on;b.textContent=(on?"✓ ":"+ ")+t;b.style.opacity=on?.5:1});g.sum.textContent=g.c+" ("+bn(g.list.children.length)+")"});
- CAT.forEach(([c,l])=>{const d=el("details"),sum=el("summary",c),pick=el("div"),inner=el("div");const g={c,d,sum,list:inner,chips:l.map(t=>{const b=btn(t,()=>{if(!has(t))add({n:t,p:"",img:"",c})});b.style.margin="3px";pick.append(b);return [b,t]})};d.append(sum,pick,inner);groups[c]=g;list.append(d)});
+ CAT.forEach(([c,l])=>{const d=el("details"),sum=el("summary",c),pick=el("div"),inner=el("div");const g={c,d,sum,list:inner,chips:l.map(t=>{const b=btn(t,()=>{if(!has(t))add({n:t,p:"",img:"",c})});b.style.margin="3px";pick.append(b);return [b,t]})};if(l.length)pick.append(btn("এই বিভাগের সব যোগ করুন",()=>l.forEach(t=>{if(!has(t))add({n:t,p:"",img:"",c})}),"go"));d.append(sum,pick,inner);groups[c]=g;list.append(d)});
  const add=it=>{
-  const box=el("div","","item"),a=el("div"),n=input("পণ্যের নাম ও পরিমাণ",it.n),p=input("দাম (ঐচ্ছিক)",it.p),f=input("","","file"),view=el("span"),[ol,out]=check("স্টকে নেই",it.out),c=groups[catOf(it)]?catOf(it):"অন্যান্য",u=select([["","একক: স্বয়ংক্রিয়"],...UNITS.map(x=>[x,"দাম প্রতি "+x])],it.u),row={n,p,out,u,img:it.img,c};n.oninput=()=>mark();
+  const box=el("div","","item"),a=el("div"),n=input("পণ্যের নাম ও পরিমাণ",it.n),p=input("দাম (ঐচ্ছিক)",it.p),f=input("","","file"),view=el("span"),[ol,out]=check("স্টকে নেই",it.out),c=groups[catOf(it)]?catOf(it):"অন্যান্য",u=select([["","একক: স্বয়ংক্রিয়"],...UNITS.map(x=>[x,"দাম প্রতি "+x])],it.u),[sl,sel]=check("মোছার জন্য বাছুন",false),row={n,p,out,u,img:it.img,c,sel,del:()=>{rows.splice(rows.indexOf(row),1);box.remove()}};n.oninput=()=>mark();
   f.accept="image/*";const draw=()=>{view.innerHTML="";if(row.img)view.append(pic(row.img))};draw();
   f.onchange=async()=>{try{row.img=await small(f.files[0]);draw()}catch(e){msg.textContent="ছবিটি নেওয়া যায়নি।"}};
-  a.append(n,u,p,view,f,ol);box.append(a,btn("মুছুন",()=>{rows.splice(rows.indexOf(row),1);box.remove();mark()}));rows.push(row);groups[c].list.append(box);mark()};
+  a.append(n,u,p,view,f,ol,el("br"),sl);box.append(a,btn("মুছুন",()=>{rows.splice(rows.indexOf(row),1);box.remove();mark()}));rows.push(row);groups[c].list.append(box);mark()};
  s.items.forEach(add);mark();
+ const drop=(list,q)=>{if(!list.length){msg.textContent="আগে পণ্য বাছুন।";return}if(!confirm(q))return;list.forEach(r=>r.del());mark();msg.textContent="মোছা হয়েছে। স্থায়ী করতে সংরক্ষণ করুন।"};
+ const dropSome=btn("বাছাই করা পণ্য মুছুন",()=>drop(rows.filter(r=>r.sel.checked),"বাছাই করা পণ্যগুলো মুছবেন?"));
+ const dropAll=btn("সব পণ্য রিসেট করুন",()=>drop([...rows],"দোকানের সব পণ্য মুছবেন?"));
  const own=input("তালিকায় নেই? পণ্যের নাম লিখুন"),ownCat=select(CAT.map(([c])=>[c,c]),"অন্যান্য"),ownMsg=el("p");
  const addOwn=btn("+ যোগ করুন",()=>{const t=own.value.trim();if(!t)return;if(has(t)){ownMsg.textContent="এই পণ্যটি আগেই যোগ করা আছে।";return}add({n:t,p:"",img:"",c:ownCat.value});groups[ownCat.value].d.open=true;own.value="";ownMsg.textContent="যোগ হয়েছে। নিচে সংরক্ষণ করুন।"});
  let photo=s.photo||"";const pv=el("div"),pf=input("","","file");pf.accept="image/*";
@@ -186,7 +189,7 @@ async function edit(){
  const wallet=(label,v={})=>{const no=input(label+" নম্বর (না থাকলে খালি)",v.no,"tel"),type=select(Object.entries(TYPES),v.type),rate=input("পার্সোনাল হলে প্রতি হাজারে ক্যাশ আউট চার্জ কত টাকা",v.rate||"");
   return {els:[el("strong",label),no,type,rate],get:()=>no.value.trim()?{no:no.value.trim(),type:type.value,rate:num(rate.value)||0}:null}};
  const bk=wallet("বিকাশ",s.bkash||undefined),ng=wallet("নগদ",s.nagad||undefined);
- app.append(btn("← সব দোকান",home),el("h2","আমার দোকান"),name,place,phone,el("p","দোকান বা দোকানদারের ছবি"),pv,pf,map,cl,...bk.els,...ng.els,el("h3","পণ্য"),list,own,ownCat,addOwn,ownMsg,
+ app.append(btn("← সব দোকান",home),el("h2","আমার দোকান"),name,place,phone,el("p","দোকান বা দোকানদারের ছবি"),pv,pf,map,cl,...bk.els,...ng.els,el("h3","পণ্য"),list,own,ownCat,addOwn,ownMsg,dropSome,dropAll,
   btn("সংরক্ষণ করুন",async()=>{
    let ph=phone.value.replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/\D/g,"");if(ph.startsWith("0"))ph="88"+ph;
    const items=rows.map(r=>({n:r.n.value.trim(),p:num(r.p.value),img:r.img,out:r.out.checked,c:r.c,u:r.u.value})).filter(r=>r.n);
