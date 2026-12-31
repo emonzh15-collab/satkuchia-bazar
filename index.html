@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>সাতকুচিয়া বাজার</title>
+<style>
+:root{--bg:#f3f7f4;--card:#fff;--ink:#17281f;--line:#c9d8ce;--main:#0f6b45;--hi:#f2b705}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101a15;--card:#18251e;--ink:#e8f1ec;--line:#30453a;--main:#2f9e6c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 sans-serif}
+header{background:var(--main);color:#fff;padding:20px 16px;border-bottom:6px solid var(--hi)}
+h1{margin:0;font-size:28px}
+main{max-width:600px;margin:auto;padding:16px}
+input,textarea,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card)}
+input,textarea{width:100%;margin-bottom:8px}
+button{cursor:pointer}
+.wide{display:block;width:100%;text-align:left;margin-bottom:10px;border-left:6px solid var(--hi)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+img{width:56px;height:56px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px}
+.go{width:100%;background:var(--main);color:#fff;margin-top:8px;font-weight:700}
+</style>
+</head>
+<body>
+<header><h1>সাতকুচিয়া বাজার</h1>গ্রামের দোকান থেকে ঘরে বসে অর্ডার করুন</header>
+<main id="app">লোড হচ্ছে…</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,getDocs,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const fb=initializeApp({apiKey:"AIzaSyD6ZTz-YSCzlH6VP4mhmxPqiXgZe94DhHQ",authDomain:"satkuchia-bazar.firebaseapp.com",projectId:"satkuchia-bazar",storageBucket:"satkuchia-bazar.firebasestorage.app",messagingSenderId:"488198927445",appId:"1:488198927445:web:f9fb91763f0b240d8310dc"});
+const auth=getAuth(fb),db=getFirestore(fb),app=document.getElementById("app");
+const bn=n=>Number(n).toLocaleString("bn-BD");
+const num=v=>Number(String(v).replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)));
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text||"";if(cls)e.className=cls;return e}
+function input(ph,val,type){const i=el("input");i.placeholder=ph;i.type=type||"text";i.value=val||"";return i}
+function btn(text,fn,cls){const b=el("button",text,cls);b.onclick=fn;return b}
+function pic(src){const i=el("img");i.src=src;i.alt="";return i}
+
+async function home(){
+ app.textContent="লোড হচ্ছে…";
+ let shops;
+ try{shops=(await getDocs(collection(db,"shops"))).docs.map(d=>d.data())}
+ catch(e){app.textContent="দোকানের তালিকা আনা যায়নি। ইন্টারনেট ও Firebase Rules দেখুন।";app.append(btn("দোকানদার লগইন",login,"wide"));return}
+ app.innerHTML="";
+ const q=input("দোকানের নাম বা এলাকা লিখে খুঁজুন"),list=el("div");
+ const draw=()=>{list.innerHTML="";shops.filter(s=>(s.name+s.place).includes(q.value.trim())).forEach(s=>{
+  const b=btn("",()=>shop(s),"wide");b.append(el("strong",s.name),el("div","📍 "+s.place));list.append(b)});
+  if(!list.children.length)list.append(el("p","কোনো দোকান পাওয়া যায়নি।"))};
+ q.oninput=draw;app.append(q,list,btn("দোকানদার লগইন",login));draw();
+}
+
+function shop(s){
+ app.innerHTML="";scrollTo(0,0);
+ app.append(btn("← সব দোকান",home),el("h2",s.name),el("div","📍 "+s.place),el("p","দাম হালনাগাদ: "+s.updated+"। চূড়ান্ত দাম দোকানদার নিশ্চিত করবেন।"));
+ const qty=s.items.map(()=>0),total=el("h3");
+ const sum=()=>s.items.reduce((t,it,i)=>t+it.p*qty[i],0);
+ const show=()=>total.textContent="পণ্যের মোট দাম: ৳"+bn(sum());
+ s.items.forEach((it,i)=>{
+  const row=el("div","","item"),info=el("div"),ctl=el("div"),c=el("span"," ০ ");
+  const step=(t,d)=>btn(t,()=>{qty[i]=Math.max(0,qty[i]+d);c.textContent=" "+bn(qty[i])+" ";show()});
+  if(it.img)info.append(pic(it.img));
+  info.append(el("span",it.n+" — ৳"+bn(it.p)));ctl.append(step("−",-1),c,step("+",1));row.append(info,ctl);app.append(row)});
+ show();
+ const extra=el("textarea"),name=input("আপনার নাম"),mob=input("মোবাইল নম্বর","","tel"),addr=el("textarea"),msg=el("p");
+ extra.placeholder="তালিকার বাইরে যা লাগবে লিখুন";addr.placeholder="বাড়ির ঠিকানা";
+ const send=(label,go)=>btn(label,()=>{
+  if((!sum()&&!extra.value.trim())||!name.value.trim()||!mob.value.trim()||!addr.value.trim()){msg.textContent="পণ্য বাছাই করুন বা লিখুন, এবং নাম, মোবাইল ও ঠিকানা দিন।";return}
+  go(["নতুন অর্ডার ("+s.name+")",...s.items.map((it,i)=>qty[i]?it.n+" × "+qty[i]:""),extra.value.trim(),sum()?"মোট: ৳"+sum():"","নাম: "+name.value,"মোবাইল: "+mob.value,"ঠিকানা: "+addr.value,"হোম ডেলিভারি"].filter(Boolean).join("\n"))},"go");
+ app.append(total,extra,name,mob,addr,
+  send("WhatsApp-এ অর্ডার পাঠান",t=>location.href="https://wa.me/"+s.phone+"?text="+encodeURIComponent(t)),
+  send("SMS-এ অর্ডার পাঠান",t=>location.href="sms:+"+s.phone+"?body="+encodeURIComponent(t)),
+  send("imo-র জন্য অর্ডার কপি করুন",t=>{
+   const help="imo-তে 0"+s.phone.slice(3)+" নম্বরের চ্যাটে পেস্ট করে পাঠান।";
+   const manual=()=>{msg.textContent="লেখাটি কপি করে "+help;const a=el("textarea");a.value=t;a.rows=8;msg.append(a)};
+   if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>msg.textContent="কপি হয়েছে। "+help,manual);else manual()}),msg);
+}
+
+function login(){
+ if(auth.currentUser)return edit();
+ app.innerHTML="";
+ const mail=input("ইমেইল","","email"),pass=input("পাসওয়ার্ড","","password"),msg=el("p");
+ app.append(btn("← ফিরে যান",home),el("h2","দোকানদার লগইন"),mail,pass,btn("লগইন করুন",async()=>{
+  try{await signInWithEmailAndPassword(auth,mail.value.trim(),pass.value);edit()}
+  catch(e){msg.textContent="লগইন হয়নি। ইমেইল ও পাসওয়ার্ড আবার দেখুন।"}},"go"),msg);
+}
+
+function small(file){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=c.height=160;const m=Math.min(i.width,i.height);c.getContext("2d").drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,160,160);URL.revokeObjectURL(i.src);ok(c.toDataURL("image/jpeg",.7))};i.onerror=no;i.src=URL.createObjectURL(file)})}
+
+async function edit(){
+ app.textContent="লোড হচ্ছে…";
+ const ref=doc(db,"shops",auth.currentUser.uid);
+ let s;
+ try{
+  s=(await getDoc(ref)).data();
+  if(!s){const first=(await getDocs(collection(db,"shops"))).empty;
+   s=first?{name:"হাসিনা মঞ্জিল স্টোর",place:"ধান দোকান, সাতকুচিয়া",phone:"8801608279417",items:[["চাল ১ কেজি",65],["মসুর ডাল ১ কেজি",110],["বুটের ডাল ১ কেজি",70],["চিনি ১ কেজি",110],["রূপচাঁদা তেল ১ লিটার",210]].map(([n,p])=>({n,p,img:""}))}:{name:"",place:"",phone:"",items:[]}}
+ }catch(e){app.textContent="তথ্য আনা যায়নি।";app.append(btn("ফিরে যান",home,"wide"));return}
+ app.innerHTML="";
+ const name=input("দোকানের নাম",s.name),place=input("দোকানের অবস্থান",s.place),phone=input("WhatsApp নম্বর (01...)",s.phone.replace(/^88/,""),"tel"),list=el("div"),msg=el("p"),rows=[];
+ const add=it=>{
+  const box=el("div","","item"),a=el("div"),n=input("পণ্যের নাম ও পরিমাণ",it.n),p=input("দাম",it.p),f=input("","","file"),view=el("span"),row={n,p,img:it.img};
+  f.accept="image/*";const draw=()=>{view.innerHTML="";if(row.img)view.append(pic(row.img))};draw();
+  f.onchange=async()=>{try{row.img=await small(f.files[0]);draw()}catch(e){msg.textContent="ছবিটি নেওয়া যায়নি।"}};
+  a.append(n,p,view,f);box.append(a,btn("মুছুন",()=>{rows.splice(rows.indexOf(row),1);box.remove()}));rows.push(row);list.append(box)};
+ s.items.forEach(add);
+ app.append(btn("← সব দোকান",home),el("h2","আমার দোকান"),name,place,phone,list,btn("+ নতুন পণ্য",()=>add({n:"",p:"",img:""})),
+  btn("সংরক্ষণ করুন",async()=>{
+   let ph=phone.value.replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/\D/g,"");if(ph.startsWith("0"))ph="88"+ph;
+   const items=rows.map(r=>({n:r.n.value.trim(),p:num(r.p.value),img:r.img})).filter(r=>r.n);
+   if(!name.value.trim()||!/^8801\d{9}$/.test(ph)||items.some(r=>!(r.p>0))){msg.textContent="দোকানের নাম, ১১ সংখ্যার নম্বর ও প্রতিটি পণ্যের দাম ঠিকভাবে দিন।";return}
+   msg.textContent="সংরক্ষণ হচ্ছে…";
+   try{await setDoc(ref,{name:name.value.trim(),place:place.value.trim(),phone:ph,items,updated:new Date().toLocaleDateString("bn-BD")});msg.textContent="সংরক্ষণ হয়েছে।"}
+   catch(e){msg.textContent="সংরক্ষণ হয়নি। ইন্টারনেট ও Firebase Rules দেখুন।"}},"go"),
+  msg,btn("লগআউট",async()=>{await signOut(auth);home()}));
+}
+home();
+</script>
+</body>
+</html>
