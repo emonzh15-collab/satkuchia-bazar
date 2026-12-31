@@ -18,10 +18,23 @@ select,input,textarea{width:100%;margin-bottom:8px}
 button{cursor:pointer}
 .wide{display:block;width:100%;text-align:left;margin-bottom:10px;border-left:6px solid var(--hi)}
 summary{font-weight:700;padding:10px 0;cursor:pointer;border-bottom:3px solid var(--hi)}
-.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item{display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
 img{width:56px;height:56px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px}
 .go{width:100%;background:var(--main);color:#fff;margin-top:8px;font-weight:700}
+body{font-family:"Hind Siliguri",sans-serif}
+header{background:linear-gradient(135deg,#06291c,#0f6b45);text-align:center;padding:28px 16px;border-bottom:4px solid #d4a83a}
+h1{color:#f6d77a;font-size:32px}
+button,input,select,textarea{border-radius:14px}
+.wide{border-radius:18px;padding:16px;box-shadow:0 4px 14px #0002}
+.go{background:linear-gradient(135deg,#d4a83a,#f6d77a);color:#1d1604;border:0;border-radius:999px;padding:14px;text-align:center}
+#app .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0;box-shadow:0 4px 14px #0002}
+#app .card.on{border:2px solid #d4a83a}
+.title{font-size:18px;font-weight:700}.price{color:var(--main);font-weight:700}
+.chips,.step{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.chips button{padding:6px 14px;border-radius:999px}.step button{width:48px}
+.bar{position:sticky;bottom:10px}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <header><h1>সাতকুচিয়া বাজার</h1>গ্রামের দোকান থেকে ঘরে বসে অর্ডার করুন</header>
@@ -54,6 +67,11 @@ const CAT=[
 ].map(([c,l])=>[c,l?l.split(","):[]]);
 const key=t=>t.normalize("NFC").replace(/\s+/g," ").trim().toLowerCase();
 const catOf=it=>it.c||(CAT.find(([c,l])=>l.some(n=>key(n)===key(it.n)))||["অন্যান্য"])[0];
+const UNITS=["কেজি","লিটার","পিস","প্যাকেট","বোতল","হালি","ডজন"];
+const shortName=n=>n.replace(/\s*১ (কেজি|লিটার|হালি)$/,"");
+function unitOf(it){if(it.u)return it.u;const m=it.n.match(/১ (কেজি|লিটার|হালি)$/);if(m)return m[1];if(/(গ্রাম|মিলি)$/.test(it.n))return "প্যাকেট";
+ if(/মরিচ$|গুড়$|পেঁয়াজ|রসুন|আদা|আলু|চাল$|ডাল$/.test(it.n))return "কেজি";return catOf(it)==="মসলা"?"প্যাকেট":"পিস"}
+const amount=(q,u)=>u==="কেজি"&&q<1?bn(q*1000)+" গ্রাম":u==="লিটার"&&q<1?bn(q*1000)+" মিলি":bn(q)+" "+u;
 const DEL=10,TYPES={personal:"পার্সোনাল (Send Money)",agent:"এজেন্ট (Cash Out)",merchant:"মার্চেন্ট (Payment)"};
 function select(opts,val){const e=el("select");for(const [v,t] of opts){const o=el("option",t);o.value=v;e.append(o)}e.value=val||opts[0][0];return e}
 function check(text,on){const l=el("label"),c=el("input");c.type="checkbox";c.checked=!!on;l.append(c,text);return [l,c]}
@@ -85,22 +103,27 @@ function shop(s){
  for(const [k,label] of [["bkash","বিকাশ"],["nagad","নগদ"]])if(s[k])pays.push([k,label+" "+s[k].no+" - "+TYPES[s[k].type]]);
  const pay=select(pays),trx=input("পেমেন্ট করে থাকলে TrxID লিখুন"),note=el("p");
  const fee=()=>{const m=s[pay.value];return m&&m.type==="personal"?Math.ceil((sum()+DEL)*(m.rate||0)/1000):0};
- const sum=()=>s.items.reduce((t,it,i)=>t+it.p*qty[i],0);
+ const sum=()=>Math.round(s.items.reduce((t,it,i)=>t+it.p*qty[i],0));
+ const bar=btn("",()=>bar.target.scrollIntoView({behavior:"smooth"}),"go bar");
  const unpriced=()=>s.items.some((it,i)=>qty[i]&&!it.p);
- const show=()=>{const m=s[pay.value];
+ const show=()=>{const m=s[pay.value],count=qty.filter(q=>q>0).length;
+  bar.style.display=count?"":"none";bar.textContent="🛒 "+bn(count)+"টি পণ্য · ৳"+bn(sum()+DEL+fee())+(unpriced()?" + অন্যান্য":"")+" · অর্ডার করুন ↓";
   total.textContent="পণ্য ৳"+bn(sum())+" + ডেলিভারি ৳"+bn(DEL)+(fee()?" + ক্যাশ আউট চার্জ ৳"+bn(fee()):"")+" = মোট ৳"+bn(sum()+DEL+fee())+(unpriced()?" + দাম ছাড়া পণ্যের দাম":"");
   trx.style.display=m?"":"none";
   note.textContent=!m?"":m.type==="personal"?"Send Money করুন। ক্যাশ আউট চার্জ মোটের সাথে ধরা হয়েছে।":m.type==="agent"?"Cash Out করুন। Cash Out চার্জ আপনার অ্যাকাউন্ট থেকে আলাদা কাটবে।":"Payment অপশন দিয়ে পাঠান।"};
  pay.onchange=show;
  s.items.forEach((it,i)=>{
-  const row=el("div","","item"),info=el("div"),ctl=el("div");
+  const card=el("div","","item card"),u=unitOf(it),info=el("div");
   if(it.img)info.append(pic(it.img));
-  info.append(el("span",it.n+(it.p?" — ৳"+bn(it.p):" — দাম জেনে নিন")));row.append(info,ctl);(boxes[catOf(it)]||boxes["অন্যান্য"]).append(row);rowList.push([row,it.n]);
-  if(it.out){ctl.append(el("strong","স্টকে নেই"));return}
-  const c=input("০","","text");c.className="qty";c.inputMode="decimal";
-  const set=v=>{qty[i]=v>0?v:0;show()};c.oninput=()=>set(num(c.value));
-  const step=(t,d)=>btn(t,()=>{set(Math.max(0,qty[i]+d));c.value=qty[i]||""});
-  ctl.style.whiteSpace="nowrap";ctl.append(step("−",-1),c,step("+",1))});
+  info.append(el("span",shortName(it.n),"title"));
+  card.append(info,el("div",it.p?"৳"+bn(it.p)+" / "+u:"দাম দোকানদার জানাবেন","price"));
+  (boxes[catOf(it)]||boxes["অন্যান্য"]).append(card);rowList.push([card,it.n]);
+  if(it.out){card.append(el("strong","স্টকে নেই"));return}
+  const loose=u==="কেজি"||u==="লিটার",d=loose?.25:1,chips=el("div","","chips"),step=el("div","","step"),shown=el("strong");
+  const set=v=>{qty[i]=Math.max(0,v);shown.textContent=qty[i]?"✓ "+amount(qty[i],u):"পরিমাণ বাছুন";card.classList.toggle("on",qty[i]>0);show()};
+  (loose?[.25,.5,1,2,5]:[1,2,3,6,12]).forEach(v=>chips.append(btn(amount(v,u),()=>set(v))));
+  step.append(btn("−",()=>set(qty[i]-d)),shown,btn("+",()=>set(qty[i]+d)));
+  card.append(chips,step);shown.textContent="পরিমাণ বাছুন"});
  show();
  const extra=el("textarea"),name=input("আপনার নাম"),mob=input("মোবাইল নম্বর","","tel"),addr=el("textarea"),msg=el("p");
  extra.placeholder="তালিকার বাইরে যা লাগবে লিখুন (দাম দোকানদার জানাবেন)";
@@ -110,14 +133,16 @@ function shop(s){
   if((!qty.some(q=>q>0)&&!extra.value.trim())||!name.value.trim()||!mob.value.trim()||!addr.value.trim()){msg.textContent="পণ্য বাছাই করুন বা লিখুন, এবং নাম, মোবাইল ও ঠিকানা দিন।";return}
   if(s.closed){msg.textContent="দোকান এখন বন্ধ।";return}
   try{localStorage.setItem("cust",JSON.stringify({n:name.value,m:mob.value,a:addr.value}))}catch(e){}
-  go(["নতুন অর্ডার ("+s.name+")",...s.items.map((it,i)=>qty[i]?it.n+" × "+qty[i]:""),extra.value.trim(),"পণ্য: ৳"+sum(),"ডেলিভারি: ৳"+DEL,fee()?"ক্যাশ আউট চার্জ: ৳"+fee():"","মোট: ৳"+(sum()+DEL+fee())+(unpriced()||extra.value.trim()?" (দাম ছাড়া পণ্য বাদে, দোকানদার জানাবেন)":""),"পেমেন্ট: "+pay.selectedOptions[0].textContent,s[pay.value]&&trx.value.trim()?"TrxID: "+trx.value.trim():"","নাম: "+name.value,"মোবাইল: "+mob.value,"ঠিকানা: "+addr.value,"হোম ডেলিভারি"].filter(Boolean).join("\n"))},"go");
+  msg.textContent="🌟 ধন্যবাদ! মেসেজটি Send করলেই অর্ডার দোকানে পৌঁছে যাবে।";
+  go(["নতুন অর্ডার ("+s.name+")",...s.items.map((it,i)=>qty[i]?"• "+shortName(it.n)+" — "+amount(qty[i],unitOf(it)):""),extra.value.trim(),"পণ্য: ৳"+sum(),"ডেলিভারি: ৳"+DEL,fee()?"ক্যাশ আউট চার্জ: ৳"+fee():"","মোট: ৳"+(sum()+DEL+fee())+(unpriced()||extra.value.trim()?" (দাম ছাড়া পণ্য বাদে, দোকানদার জানাবেন)":""),"পেমেন্ট: "+pay.selectedOptions[0].textContent,s[pay.value]&&trx.value.trim()?"TrxID: "+trx.value.trim():"","নাম: "+name.value,"মোবাইল: "+mob.value,"ঠিকানা: "+addr.value,"হোম ডেলিভারি"].filter(Boolean).join("\n"))},"go");
  app.append(extra,name,mob,addr,el("strong","পেমেন্ট পদ্ধতি"),pay,note,trx,total,
   send("WhatsApp-এ অর্ডার পাঠান",t=>location.href="https://wa.me/"+s.phone+"?text="+encodeURIComponent(t)),
   send("SMS-এ অর্ডার পাঠান",t=>location.href="sms:+"+s.phone+"?body="+encodeURIComponent(t)),
   send("imo-র জন্য অর্ডার কপি করুন",t=>{
    const help="imo-তে 0"+s.phone.slice(3)+" নম্বরের চ্যাটে পেস্ট করে পাঠান।";
    const manual=()=>{msg.textContent="লেখাটি কপি করে "+help;const a=el("textarea");a.value=t;a.rows=8;msg.append(a)};
-   if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>msg.textContent="কপি হয়েছে। "+help,manual);else manual()}),msg);
+   if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>msg.textContent="কপি হয়েছে। "+help,manual);else manual()}),msg,bar);
+ bar.target=extra;
 }
 
 function login(){
@@ -147,10 +172,10 @@ async function edit(){
  const mark=()=>Object.values(groups).forEach(g=>{g.chips.forEach(([b,t])=>{const on=has(t);b.disabled=on;b.textContent=(on?"✓ ":"+ ")+t;b.style.opacity=on?.5:1});g.sum.textContent=g.c+" ("+bn(g.list.children.length)+")"});
  CAT.forEach(([c,l])=>{const d=el("details"),sum=el("summary",c),pick=el("div"),inner=el("div");const g={c,d,sum,list:inner,chips:l.map(t=>{const b=btn(t,()=>{if(!has(t))add({n:t,p:"",img:"",c})});b.style.margin="3px";pick.append(b);return [b,t]})};d.append(sum,pick,inner);groups[c]=g;list.append(d)});
  const add=it=>{
-  const box=el("div","","item"),a=el("div"),n=input("পণ্যের নাম ও পরিমাণ",it.n),p=input("দাম (ঐচ্ছিক)",it.p),f=input("","","file"),view=el("span"),[ol,out]=check("স্টকে নেই",it.out),c=groups[catOf(it)]?catOf(it):"অন্যান্য",row={n,p,out,img:it.img,c};n.oninput=()=>mark();
+  const box=el("div","","item"),a=el("div"),n=input("পণ্যের নাম ও পরিমাণ",it.n),p=input("দাম (ঐচ্ছিক)",it.p),f=input("","","file"),view=el("span"),[ol,out]=check("স্টকে নেই",it.out),c=groups[catOf(it)]?catOf(it):"অন্যান্য",u=select([["","একক: স্বয়ংক্রিয়"],...UNITS.map(x=>[x,"দাম প্রতি "+x])],it.u),row={n,p,out,u,img:it.img,c};n.oninput=()=>mark();
   f.accept="image/*";const draw=()=>{view.innerHTML="";if(row.img)view.append(pic(row.img))};draw();
   f.onchange=async()=>{try{row.img=await small(f.files[0]);draw()}catch(e){msg.textContent="ছবিটি নেওয়া যায়নি।"}};
-  a.append(n,p,view,f,ol);box.append(a,btn("মুছুন",()=>{rows.splice(rows.indexOf(row),1);box.remove();mark()}));rows.push(row);groups[c].list.append(box);mark()};
+  a.append(n,u,p,view,f,ol);box.append(a,btn("মুছুন",()=>{rows.splice(rows.indexOf(row),1);box.remove();mark()}));rows.push(row);groups[c].list.append(box);mark()};
  s.items.forEach(add);mark();
  const own=input("তালিকায় নেই? পণ্যের নাম লিখুন"),ownCat=select(CAT.map(([c])=>[c,c]),"অন্যান্য"),ownMsg=el("p");
  const addOwn=btn("+ যোগ করুন",()=>{const t=own.value.trim();if(!t)return;if(has(t)){ownMsg.textContent="এই পণ্যটি আগেই যোগ করা আছে।";return}add({n:t,p:"",img:"",c:ownCat.value});groups[ownCat.value].d.open=true;own.value="";ownMsg.textContent="যোগ হয়েছে। নিচে সংরক্ষণ করুন।"});
@@ -164,7 +189,7 @@ async function edit(){
  app.append(btn("← সব দোকান",home),el("h2","আমার দোকান"),name,place,phone,el("p","দোকান বা দোকানদারের ছবি"),pv,pf,map,cl,...bk.els,...ng.els,el("h3","পণ্য"),list,own,ownCat,addOwn,ownMsg,
   btn("সংরক্ষণ করুন",async()=>{
    let ph=phone.value.replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/\D/g,"");if(ph.startsWith("0"))ph="88"+ph;
-   const items=rows.map(r=>({n:r.n.value.trim(),p:num(r.p.value),img:r.img,out:r.out.checked,c:r.c})).filter(r=>r.n);
+   const items=rows.map(r=>({n:r.n.value.trim(),p:num(r.p.value),img:r.img,out:r.out.checked,c:r.c,u:r.u.value})).filter(r=>r.n);
    if(!name.value.trim()||!/^8801\d{9}$/.test(ph)||items.some(r=>!(r.p>=0))){msg.textContent="দোকানের নাম, ১১ সংখ্যার নম্বর ও দাম দিলে শুধু সংখ্যা লিখুন।";return}
    if(new Set(items.map(r=>key(r.n))).size<items.length){msg.textContent="একই নামের পণ্য দুইবার আছে। একটি মুছে দিন।";return}
    msg.textContent="সংরক্ষণ হচ্ছে…";
