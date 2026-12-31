@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#06291c">
 <title>সাতকুচিয়া বাজার</title>
 <style>
 :root{--bg:#f3f7f4;--card:#fff;--ink:#17281f;--line:#c9d8ce;--main:#0f6b45;--hi:#f2b705}
@@ -39,6 +42,13 @@ button,input,select,textarea{border-radius:14px}
 <body>
 <header><h1>সাতকুচিয়া বাজার</h1>গ্রামের দোকান থেকে ঘরে বসে অর্ডার করুন</header>
 <main id="app">লোড হচ্ছে…</main>
+<p style="text-align:center;padding:0 16px"><button id="inst">📲 অ্যাপ ইনস্টল করুন</button></p>
+<script>
+let ask;const b=document.getElementById("inst");
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e});
+if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)b.hidden=true;
+b.onclick=()=>{if(ask){ask.prompt();ask=null}else b.textContent="ব্রাউজারের মেনু বা শেয়ার বোতাম চেপে Add to Home Screen বেছে নিন"};
+</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
